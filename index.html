@@ -9,9 +9,12 @@ header{padding:14px 16px 8px}h1{margin:0;font-size:24px}header p{margin:4px 0;co
 button{border:1px solid #c9c2ae;background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:14px}
 button.on{background:#0e5a4d;color:#fff;border-color:#0e5a4d}button.blue.on{background:#1450a0}
 #map{height:62vh;min-height:420px;margin:0 12px;border-radius:16px;border:1px solid #d8d0ba;z-index:1}
-.chip{background:rgba(255,255,255,.94);border:1.5px solid #0e5a4d;border-radius:9px;padding:3px 7px;text-align:center;white-space:nowrap;box-shadow:0 1px 5px rgba(0,0,0,.25);transform:translate(-50%,-50%);cursor:pointer}
-.chip b{font-size:13px;display:block}.chip span{font-size:11px;display:block;line-height:1.35}
-.chip.block{border-color:#c19a3d}.chip.project{background:#c62828;border-color:#fff;color:#fff}
+.leaflet-div-icon{background:transparent;border:none}
+.chip{display:inline-block;width:max-content;max-width:none;background:rgba(255,255,255,.96);border:1.5px solid #0e5a4d;border-radius:999px;padding:4px 9px;text-align:center;white-space:nowrap;word-break:keep-all;box-shadow:0 1px 5px rgba(0,0,0,.3);transform:translate(-50%,-50%);cursor:pointer;font-size:11px;line-height:1.2}
+.chip b{font-size:13px;display:inline}.chip span{font-size:11px;display:inline}
+.ringlab{background:rgba(255,255,255,.9);color:#b3261e;border:1px solid #b3261e;border-radius:999px;padding:1px 6px;font-size:10px;font-weight:800;white-space:nowrap;width:max-content;transform:translate(-50%,-50%)}
+#map.gray .leaflet-tile-pane{filter:grayscale(1) contrast(.95)}
+.chip.block{border-color:#c19a3d}.chip.project{background:#c62828;border-color:#fff;color:#fff;border-radius:8px;font-weight:700}
 .up{color:#c62828}.down{color:#1b7a43}.project .up,.project .down{color:#fff}
 #info{padding:10px 16px;font-size:14px;font-weight:700}
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;padding:0 16px 20px}
@@ -47,19 +50,19 @@ const arrow=m=>m==null?'':m>0?` <span class="up">↑${m.toFixed(2)}%</span>`:m<0
 function hav(a,b,c,d){const R=6371000,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,s=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(s))}
 function nearest(lat,lng){let best=null,bd=1e18;for(const s of DATA.metro){const d=hav(lat,lng,s.lat,s.lng);if(d<bd){bd=d;best=s}}return{name:best?best.name:'待核实',meters:Math.round(bd)}}
 const map=L.map('map',{scrollWheelZoom:true}).setView([39.98,116.45],8);
-const std=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO',maxZoom:19});
-const gry=L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO',maxZoom:19});
+const std=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19});
 std.addTo(map);
-// 环线虚线圈（示意）
-[[3.8,'二环'],[5.8,'三环'],[8,'四环'],[11.5,'五环']].forEach(([r,n])=>{
- L.circle([39.9087,116.3975],{radius:r*1000,color:'#c19a3d',weight:1.2,dashArray:'5 5',fill:false,opacity:.85}).addTo(map).bindTooltip(n+'（示意圈）',{permanent:false});
-});
-function color(p){if(p==null)return'#ccc';const s=[[15000,'#dcebe2'],[30000,'#a8cbb8'],[45000,'#6fae94'],[60000,'#3d8a72'],[90000,'#0e5a4d'],[130000,'#8a6d1f'],[1e9,'#c19a3d']];for(const[v,c]of s)if(p<=v)return c;return'#c19a3d'}
+const DCOL={'东城区':'#f4a261','西城区':'#e76f51','朝阳区':'#e9c46a','海淀区':'#2a9d8f','丰台区':'#90be6d','石景山区':'#43aa8b','门头沟区':'#577590','房山区':'#f9c74f','通州区':'#f3722c','顺义区':'#9b5de5','昌平区':'#00bbf9','大兴区':'#ef476f','怀柔区':'#06d6a0','平谷区':'#ffd166','密云区':'#118ab2','延庆区':'#73d2de'};
 const dByName=Object.fromEntries(DATA.districts.map(d=>[d.name,d]));
-L.geoJSON(DATA.geo,{style:f=>({color:'#0e5a4d',weight:1.4,fillColor:color(dByName[f.properties.name]?.new_price),fillOpacity:.42}),
+L.geoJSON(DATA.geo,{style:f=>({color:'#ffffff',weight:1.6,fillColor:DCOL[f.properties.name]||'#a8cbb8',fillOpacity:.55}),
  onEachFeature:(f,l)=>l.on('click',()=>pickDistrict(f.properties.name))}).addTo(map);
+// 环线虚线圈（示意，压在区色块之上）
+[[3.8,'二环'],[5.8,'三环'],[8,'四环'],[11.5,'五环']].forEach(([r,n])=>{
+ const c=L.circle([39.9087,116.3975],{radius:r*1000,color:'#b3261e',weight:2.2,dashArray:'7 6',fill:false,opacity:.95,interactive:false}).addTo(map);c.bringToFront();
+ L.marker([39.9087+r/111.32,116.3975],{interactive:false,icon:L.divIcon({className:'',html:`<div class="ringlab">${n}</div>`,iconSize:[0,0]})}).addTo(map);
+});
 let markers=L.layerGroup().addTo(map),stations=L.layerGroup().addTo(map);
-function chip(lat,lng,html,cls,onclick){const m=L.marker([lat,lng],{icon:L.divIcon({className:'',html:`<div class="chip ${cls}">${html}</div>`,iconSize:[0,0]})});m.on('click',onclick);m.addTo(markers)}
+function chip(lat,lng,html,cls,onclick){const m=L.marker([lat,lng],{icon:L.divIcon({className:'',html:`<div class="chip ${cls}">${html}</div>`,iconSize:[0,0],iconAnchor:[0,0]})});m.on('click',onclick);m.addTo(markers)}
 function visibleBlocks(){return selDistrict?DATA.blocks.filter(b=>b.district===selDistrict):DATA.blocks}
 function visibleProjects(){let l=DATA.projects;if(selDistrict)l=l.filter(p=>p.district===selDistrict);if(selBlock)l=l.filter(p=>p.block===selBlock.name||p.district===selBlock.district);if(metroOnly)l=l.filter(p=>p.lat!=null&&nearest(p.lat,p.lng).meters<=800);return[...l].sort((a,b)=>(b.units||0)-(a.units||0))}
 function render(){
@@ -69,16 +72,17 @@ function render(){
  const info=document.getElementById('info'),list=document.getElementById('list');list.innerHTML='';
  if(layer==='district'){
    info.textContent='全北京16区：新房均价 / 二手均价（涨跌为环比）· 点任意区看板块';
-   DATA.districts.forEach(d=>chip(d.center_lat,d.center_lng,`<b>${esc(d.name.replace('区',''))}</b><span>新 ${wan(d.new_price)}${arrow(d.new_mom)}</span><span>二 ${wan(d.second_price)}${arrow(d.second_mom)}</span>`,'',()=>pickDistrict(d.name)));
+   const OFF={'东城区':[0.035,0.045],'西城区':[0.03,-0.055],'石景山区':[-0.01,-0.04],'丰台区':[-0.045,-0.02],'海淀区':[0.02,-0.03],'朝阳区':[0.01,0.04]};
+   DATA.districts.forEach(d=>{const o=OFF[d.name]||[0,0];chip(d.center_lat+o[0],d.center_lng+o[1],`<b>${esc(d.name.replace('区',''))}</b> <span>新${wan(d.new_price)} 二${wan(d.second_price)}</span>`,'',()=>pickDistrict(d.name))});
    list.innerHTML=DATA.districts.map(d=>`<button class="card" onclick="pickDistrict('${esc(d.name)}')"><b>${esc(d.name)}</b><div>新房 <span class="price">${yuan(d.new_price)}</span>${arrow(d.new_mom)}</div><div>二手 <span class="price">${yuan(d.second_price)}</span>${arrow(d.second_mom)}</div><div>${esc(d.price_date)} · ${esc(d.source_note)}</div></button>`).join('');
  }else if(layer==='block'){
    const bs=visibleBlocks();info.textContent=(selDistrict?selDistrict+' · ':'')+`板块 ${bs.length} 个：新房 / 二手参考均价 · 点板块看在售新房`;
-   bs.filter(b=>b.lat!=null).forEach(b=>chip(b.lat,b.lng,`<b>${esc(b.name)}</b><span>新 ${wan(b.new_price)} · 二 ${wan(b.second_price)}</span>`,'block',()=>pickBlock(b.id)));
+   bs.filter(b=>b.lat!=null).forEach(b=>chip(b.lat,b.lng,`<b>${esc(b.name)}</b> <span>新${wan(b.new_price)} 二${wan(b.second_price)}</span>`,'block',()=>pickBlock(b.id)));
    list.innerHTML=bs.map(b=>`<button class="card" onclick="pickBlock(${b.id})"><b>${esc(b.name)}</b><div>${esc(b.district)}</div><div>新房 ${yuan(b.new_price)} · 二手 ${yuan(b.second_price)}</div></button>`).join('');
  }else{
    const ps=visibleProjects();
    info.textContent=(metroOnly?`地铁房：已运营站直线800米内 ${ps.length} 个盘（蓝点为地铁站）`:`主要在售新房 ${ps.length} 个（持续补充）· 红牌为累计网签均价 · 点项目输密码看详情`);
-   ps.filter(p=>p.lat!=null).forEach(p=>chip(p.lat,p.lng,`<b>${esc(p.name)}</b><span>${yuan(p.avg_price)}</span>`,'project',()=>openProject(p.id)));
+   ps.filter(p=>p.lat!=null).forEach(p=>chip(p.lat,p.lng,`<b>${esc(p.name)}</b> <span>${yuan(p.avg_price)}</span>`,'project',()=>openProject(p.id)));
    if(metroOnly)DATA.metro.forEach(s=>L.circleMarker([s.lat,s.lng],{radius:3.5,color:'#fff',weight:1,fillColor:'#1450a0',fillOpacity:1}).bindTooltip(s.name).addTo(stations));
    list.innerHTML=ps.map(p=>{const st=p.lat!=null?nearest(p.lat,p.lng):null;return`<button class="card" onclick="openProject(${p.id})"><b>${esc(p.name)}</b><div>${esc(p.district)} ${esc(p.block||'')}</div><div class="price">${yuan(p.avg_price)}（${esc(p.price_kind)}）</div>${st?`<div>🚇 最近站 ${esc(st.name)} · 直线${st.meters}米${st.meters<=800?' · 地铁房':''}</div>`:''}</button>`}).join('')||'<p style="padding:0 4px">这个范围暂无已收录在售盘，持续补充中。联系威哥：wgkfbj</p>';
  }
@@ -87,7 +91,7 @@ function pickDistrict(name){selDistrict=name;selBlock=null;layer='block';const d
 function pickBlock(id){const b=DATA.blocks.find(x=>x.id===id);if(!b)return;selBlock=b;selDistrict=b.district;layer='project';if(b.lat!=null)map.setView([b.lat,b.lng],12);render()}
 document.querySelectorAll('[data-layer]').forEach(b=>b.onclick=()=>{layer=b.dataset.layer;if(layer==='district'){map.setView([39.98,116.45],8)}render()});
 document.getElementById('metroBtn').onclick=()=>{metroOnly=!metroOnly;if(metroOnly)layer='project';render()};
-document.getElementById('baseBtn').onclick=()=>{gray=!gray;if(gray){map.removeLayer(std);gry.addTo(map)}else{map.removeLayer(gry);std.addTo(map)}};
+document.getElementById('baseBtn').onclick=()=>{gray=!gray;document.getElementById('map').classList.toggle('gray',gray)};
 document.getElementById('resetBtn').onclick=()=>{selDistrict=null;selBlock=null;layer='district';map.setView([39.98,116.45],8);render()};
 async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function openProject(id){
