@@ -15,19 +15,24 @@
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x06182b);scene.fog=new THREE.Fog(0x06182b,300,1400);
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x1b2a4a,350,1600);
+// sunset sky dome
+let skyC=document.createElement('canvas');skyC.width=16;skyC.height=256;let sg=skyC.getContext('2d');let gr=sg.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#0b1e4b');gr.addColorStop(.55,'#274b8f');gr.addColorStop(.8,'#e8833a');gr.addColorStop(1,'#f7b267');sg.fillStyle=gr;sg.fillRect(0,0,16,256);
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(2200,24,16),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(skyC),side:THREE.BackSide,fog:false})));
+function winTex(base,lit){let c=document.createElement('canvas');c.width=128;c.height=256;let g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,128,256);for(let y=8;y<248;y+=16)for(let x=8;x<120;x+=16){g.fillStyle=Math.random()<.55?lit:'rgba(10,20,40,.85)';g.fillRect(x,y,10,11)}let tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;return tx}
+const TEX=[winTex('#274b73','#ffd98a'),winTex('#1d3a5f','#ffe9b0'),winTex('#3a4a63','#fff3c4'),winTex('#7a4a1f','#fff0b3')];
 const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,3000);camera.position.set(260,190,320);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;document.body.appendChild(renderer.domElement);
 const controls=new OrbitControls(camera,renderer.domElement);controls.maxPolarAngle=Math.PI*.49;controls.target.set(0,25,0);
 scene.add(new THREE.HemisphereLight(0xbfe3ff,0x1e293b,1.15));
 const sun=new THREE.DirectionalLight(0xffe9b0,2.2);sun.position.set(300,420,180);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(1600,1600),new THREE.MeshStandardMaterial({color:0x14324a}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(1600,1600),new THREE.MeshStandardMaterial({color:0x2c4632}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 // roads grid
 const roadMat=new THREE.MeshStandardMaterial({color:0x0b1220});
 for(let i=-4;i<=4;i++){[0,1].forEach(k=>{let r=new THREE.Mesh(new THREE.PlaneGeometry(k?28:1500,k?1500:28),roadMat);r.rotation.x=-Math.PI/2;r.position.set(k?i*150:0,.06,k?0:i*150);r.receiveShadow=true;scene.add(r);
 let line=new THREE.Mesh(new THREE.PlaneGeometry(k?1.2:1500,k?1500:1.2),new THREE.MeshBasicMaterial({color:0xfbbf24}));line.rotation.x=-Math.PI/2;line.position.set(k?i*150:0,.12,k?0:i*150);scene.add(line)})}
 function label(text,x,y,z,color='#fff',size=42){let c=document.createElement('canvas');c.width=512;c.height=128;let g=c.getContext('2d');g.font=`900 ${size}px sans-serif`;g.textAlign='center';g.shadowColor='#000';g.shadowBlur=10;g.fillStyle=color;g.fillText(text,256,80);let sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));sp.position.set(x,y,z);sp.scale.set(90,22,1);scene.add(sp);return sp}
-function building(x,z,w,d,h,color,emissive=0){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color,roughness:.35,metalness:.25,emissive,emissiveIntensity:emissive?.55:0}));m.position.set(x,h/2,z);m.castShadow=m.receiveShadow=true;scene.add(m);
+function building(x,z,w,d,h,color,emissive=0){let tex=TEX[Math.abs(Math.floor(x+z))%4].clone();tex.needsUpdate=true;tex.repeat.set(Math.max(1,Math.round(w/22)),Math.max(1,Math.round(h/34)));let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({map:tex,color:emissive?0xffd9a0:0xffffff,roughness:.4,metalness:.2,emissive,emissiveIntensity:emissive?.35:0}));m.position.set(x,h/2,z);m.castShadow=m.receiveShadow=true;scene.add(m);
 let edges=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:0x7dd3fc,transparent:true,opacity:.35}));edges.position.copy(m.position);scene.add(edges);return m}
 // 北京澐玺 center cluster gold
 [[-28,-20,34,30,118],[28,-24,32,30,132],[0,28,38,32,96],[-42,30,28,26,72],[44,32,28,26,78]].forEach(b=>building(b[0],b[1],b[2],b[3],b[4],0xf59e0b,0x92400e));
@@ -45,6 +50,14 @@ const trees=new THREE.InstancedMesh(treeGeo,treeMat,700);let m4=new THREE.Matrix
 for(let i=0;i<700;i++){m4.setPosition((Math.random()-.5)*1300,5,(Math.random()-.5)*1300);trees.setMatrixAt(i,m4)}scene.add(trees);
 // cars moving
 const cars=[];for(let i=0;i<36;i++){let c=new THREE.Mesh(new THREE.BoxGeometry(7,2.4,3.4),new THREE.MeshStandardMaterial({color:[0xf8fafc,0xf59e0b,0x38bdf8,0xef4444][i%4],emissive:0x222222}));c.position.set((Math.random()-.5)*900,1.4,(Math.floor(Math.random()*7)-3)*150+7);scene.add(c);cars.push({c,s:1.2+Math.random()*2.2,d:Math.random()>.5?1:-1})}
+
+// street lights
+const lampGeo=new THREE.SphereGeometry(1.1,8,8),lampMat=new THREE.MeshBasicMaterial({color:0xffd98a});
+const lamps=new THREE.InstancedMesh(lampGeo,lampMat,420);let lm=new THREE.Matrix4();let li=0;
+for(let i=-4;i<=4;i++)for(let j=-14;j<=14;j++){if(li>=420)break;lm.setPosition(i*150+16,9,j*48);lamps.setMatrixAt(li++,lm);if(li<420){lm.setPosition(j*48,9,i*150+16);lamps.setMatrixAt(li++,lm)}}
+scene.add(lamps);
+// park + water
+[[-330,300,300,180,0x2f6b3a],[360,-320,340,200,0x2f6b3a],[0,430,900,90,0x1d5f8a]].forEach(a=>{let q=new THREE.Mesh(new THREE.PlaneGeometry(a[2],a[3]),new THREE.MeshStandardMaterial({color:a[4],roughness:.25,metalness:.35}));q.rotation.x=-Math.PI/2;q.position.set(a[0],.09,a[1]);scene.add(q)});
 // light pillars
 [0].forEach(()=>{let p=new THREE.Mesh(new THREE.CylinderGeometry(4,10,260,24,1,true),new THREE.MeshBasicMaterial({color:0xfbbf24,transparent:true,opacity:.22,side:THREE.DoubleSide}));p.position.set(0,130,0);scene.add(p)});
 let target=null;window.flyTo=n=>{target=[{p:[120,85,150],t:[0,55,0]},{p:[330,300,390],t:[0,20,0]},{p:[0,8,150],t:[0,35,0]}][n]};

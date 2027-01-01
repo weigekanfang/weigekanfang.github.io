@@ -13,7 +13,7 @@ body{background:#020617;color:#e2e8f0;display:flex;height:100vh;overflow:hidden;
 .leaflet-tile{filter:invert(90%) hue-rotate(180deg) brightness(.75) contrast(1.1) saturate(.7)}
 #aibtn{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);z-index:1000;background:linear-gradient(90deg,#b45309,#f59e0b,#b45309);color:#fff7ed;border:2px solid #fde68a;border-radius:999px;padding:14px 34px;font-size:26px;font-weight:900;box-shadow:0 0 34px #f59e0baa;cursor:none}
 #result{position:absolute;left:10px;right:10px;bottom:8px;z-index:1000;background:#020617cc;border:1px solid #0ea5e9;border-radius:14px;padding:8px 12px;font-size:15px;text-align:center}
-#fw{position:absolute;inset:0;z-index:2000;pointer-events:none}
+#fw{position:fixed;inset:0;width:100vw;height:100vh;z-index:3000;pointer-events:none}
 .pin{background:#f59e0b;color:#111827;border:1px solid #fde68a;border-radius:8px;padding:2px 6px;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 0 14px #f59e0b}
 #console{flex:1;padding:16px;overflow-y:auto;background:linear-gradient(180deg,#082f49,#020617)}
 #console h2{font-size:24px;margin-bottom:4px}#console .sub{color:#7dd3fc;margin-bottom:14px}
@@ -89,7 +89,7 @@ function land(){document.getElementById('result').textContent='新地块：拟�
 let touring=false;function tour(){touring=!touring;document.getElementById('result').textContent=touring?'自动巡游中：AI带你看遍全北京，威哥去休息':'巡游已暂停';if(touring){let pts=[[40.22,116.23],[39.92,116.46],[39.86,116.29],[39.91,116.65],[40.13,116.65]];let i=0;let t=setInterval(()=>{if(!touring){clearInterval(t);return}map.flyTo(pts[i%pts.length],11,{duration:2});i++},2600)}}
 function fly(){map.flyTo([39.91,116.46],13,{duration:3});document.getElementById('result').textContent='航拍穿越：飞向目标楼盘周边1公里市景'}
 let lights=0;function badge(){lights=Math.min(100,lights+1);document.getElementById('lightnum').textContent=lights+'/100';document.getElementById('lightfill').style.width=lights+'%';fireworks(70);document.getElementById('result').textContent='感谢点灯牌！全北京点灯 '+lights+'/100';if(lights>=100)bigFire()}
-function bigFire(){fireworks(350);document.getElementById('result').innerHTML='<b style="color:#fbbf24">大礼花！感谢点小风车，威哥免费帮你算日照</b>'}
+function bigFire(){fireworks(900);document.getElementById('result').innerHTML='<b style="color:#fbbf24">大礼花！感谢点小风车，威哥免费帮你算日照</b>'}
 function blindbox(){fireworks(120);pick(500,bg.children[3]);document.getElementById('result').innerHTML='🎁 AI盲盒打开：500万专属推荐已亮起'}
 function race(){fireworks(80);document.getElementById('result').textContent='16区赛跑开始！为你的区点赞加油'}
 const cv=document.getElementById('fw'),ctx=cv.getContext('2d');let parts=[];
