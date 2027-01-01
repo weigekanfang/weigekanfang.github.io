@@ -110,7 +110,7 @@ function fireworks(n){
  let count=Math.max(4,Math.round(n/16));
  for(let i=0;i<count;i++){setTimeout(()=>{rockets.push({x:innerWidth*(.08+Math.random()*.84),y:innerHeight,vy:-(11+Math.random()*5),ty:innerHeight*(.12+Math.random()*.45),type:Math.floor(Math.random()*5),pal:PALETTES[Math.floor(Math.random()*PALETTES.length)]})},i*110)}
 }
-(function loop(){ctx.fillStyle='rgba(2,6,23,0.16)';ctx.fillRect(0,0,cv.width,cv.height);
+(function loop(){ctx.globalCompositeOperation='destination-out';ctx.fillStyle='rgba(0,0,0,0.18)';ctx.fillRect(0,0,cv.width,cv.height);ctx.globalCompositeOperation='source-over';
  rockets=rockets.filter(r=>r.y>r.ty);rockets.forEach(r=>{r.y+=r.vy;ctx.fillStyle='#fff7ed';ctx.beginPath();ctx.arc(r.x,r.y,3,0,6.283);ctx.fill();parts.push({x:r.x,y:r.y+6,vx:(Math.random()-.5)*.6,vy:2,life:26,c:'#fbbf24',g:0,drag:1,r:1.6})});
  // explode rockets that reached target (check before filter loss)
  parts=parts.filter(p=>p.life>0);
