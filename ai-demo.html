@@ -121,8 +121,8 @@ function droneShow(){
  g.font='900 '+fs+'px "PingFang SC","Microsoft YaHei",sans-serif';
  g.fillText(txt,450,155);
  let img=g.getImageData(0,0,900,300).data;let pts=[];
- for(let y=0;y<300;y+=7)for(let x=0;x<900;x+=7){if(img[(y*900+x)*4+3]>120)pts.push([x,y])}
- if(pts.length>900){let step=Math.ceil(pts.length/900);pts=pts.filter((_,i)=>i%step===0)}
+ for(let y=0;y<300;y+=3)for(let x=0;x<900;x+=3){if(img[(y*900+x)*4+3]>120)pts.push([x,y])}
+ if(pts.length>12000){let step=Math.ceil(pts.length/12000);pts=pts.filter((_,i)=>i%step===0)}
  let st=document.getElementById('stage'),W=st.offsetWidth,H=st.offsetHeight;
  let scale=Math.min(W*.92/900,H*.42/300);
  drones=pts.map(pt=>({x:Math.random()*W,y:H+20+Math.random()*80,tx:W/2+(pt[0]-450)*scale,ty:H*.30+(pt[1]-150)*scale,c:['#fbbf24','#38bdf8','#f472b6','#a3e635','#fff7ed'][Math.floor(Math.random()*5)]}));
@@ -160,7 +160,7 @@ function fireworks(n,forceType){
  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.vx*=p.drag;p.vy*=p.drag;p.life--;
   if(p.trail&&p.life%3===0)parts.push({x:p.x,y:p.y,vx:0,vy:.4,life:34,c:p.c,g:.01,drag:1,r:1.3});
   ctx.globalAlpha=p.tw?(Math.random()>.4?1:.15):Math.max(p.life/110,0);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill()});
- drones.forEach(dr=>{dr.x+=(dr.tx-dr.x)*.045;dr.y+=(dr.ty-dr.y)*.045;let tw=.75+Math.random()*.45;ctx.globalAlpha=tw;ctx.fillStyle=dr.c;ctx.shadowColor=dr.c;ctx.shadowBlur=14;ctx.beginPath();ctx.arc(dr.x,dr.y,2.8,0,6.283);ctx.fill();ctx.shadowBlur=0});
+ drones.forEach(dr=>{dr.x+=(dr.tx-dr.x)*.045;dr.y+=(dr.ty-dr.y)*.045;let tw=.75+Math.random()*.45;ctx.globalAlpha=tw;ctx.fillStyle=dr.c;ctx.shadowColor=dr.c;ctx.shadowBlur=14;ctx.beginPath();ctx.arc(dr.x,dr.y,1.7,0,6.283);ctx.fill();ctx.shadowBlur=0});
  ctx.globalAlpha=1;requestAnimationFrame(loop)})();
 // patch: explode on arrival
 setInterval(()=>{rockets.slice().forEach(r=>{if(r.y<=r.ty+14){burst(r.x,r.y,r.type,r.pal);rockets.splice(rockets.indexOf(r),1)}})},30);
