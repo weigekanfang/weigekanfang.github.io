@@ -52,6 +52,8 @@ button:active,button.on{background:linear-gradient(180deg,#f59e0b,#b45309);color
 <div class="sec">全北京点灯 <span id="lightnum">0/100</span></div><div id="lightbar"><div id="lightfill"></div></div>
 <button class="big" onclick="blindbox()">🎁 AI选房盲盒</button>
 <button class="big" onclick="race()">🏁 16区赛跑</button>
+<input id="dronetext" placeholder="无人机摆字：填什么摆什么" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #38bdf8;background:#111827;color:#bae6fd;font-size:17px;font-weight:700;margin-top:10px">
+<button class="big" onclick="droneShow()" style="background:linear-gradient(180deg,#0369a1,#082f49);border-color:#38bdf8">🛸 无人机编队表演</button>
 <div class="sec">资料与视图</div><div class="grid3">
 <input id="search" placeholder="搜楼盘名回车" style="padding:10px;border-radius:12px;border:1.5px solid #0284c7;background:#111827;color:#e0f2fe;font-size:15px;width:100%"><button>📄 项目资料</button><button>📈 二手行情</button>
 <button>🗄️ 网签数据库</button><button>🗺️ 全市16区</button><button>🛰️ 卫星图</button></div>
@@ -109,6 +111,25 @@ function crackle(){try{let a=ac();for(let i=0;i<14;i++){let t=a.currentTime+Math
 function baa(){try{let a=ac();[0,.45,.9].forEach(off=>{let t=a.currentTime+off;let o=a.createOscillator(),g=a.createGain(),lfo=a.createOscillator(),lg=a.createGain();o.type='sawtooth';o.frequency.setValueAtTime(620,t);o.frequency.linearRampToValueAtTime(520,t+.32);lfo.frequency.value=26;lg.gain.value=55;lfo.connect(lg);lg.connect(o.frequency);let f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=1100;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.05);g.gain.linearRampToValueAtTime(0,t+.34);o.connect(f);f.connect(g);g.connect(a.destination);o.start(t);lfo.start(t);o.stop(t+.36);lfo.stop(t+.36)})}catch(e){}}
 function newYearMusic(){try{let a=ac();let notes=[523,659,784,659,880,784,659,587,523,587,659,523];notes.forEach((n,i)=>{let t=a.currentTime+i*.26;let o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=n;g.gain.setValueAtTime(.14,t);g.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.55);
 let d=a.createOscillator(),dg=a.createGain();d.type='sine';d.frequency.setValueAtTime(i%2?180:120,t);dg.gain.setValueAtTime(.22,t);dg.gain.exponentialRampToValueAtTime(.001,t+.18);d.connect(dg);dg.connect(a.destination);d.start(t);d.stop(t+.2)})}catch(e){}}
+
+let drones=[];
+function droneShow(){
+ let txt=document.getElementById('dronetext').value.trim()||'威哥看房';
+ let off=document.createElement('canvas');off.width=900;off.height=300;let g=off.getContext('2d');
+ g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';
+ let fs=txt.length<=2?230:txt.length<=4?190:txt.length<=6?140:txt.length<=8?105:80;
+ g.font='900 '+fs+'px "PingFang SC","Microsoft YaHei",sans-serif';
+ g.fillText(txt,450,155);
+ let img=g.getImageData(0,0,900,300).data;let pts=[];
+ for(let y=0;y<300;y+=7)for(let x=0;x<900;x+=7){if(img[(y*900+x)*4+3]>120)pts.push([x,y])}
+ if(pts.length>900){let step=Math.ceil(pts.length/900);pts=pts.filter((_,i)=>i%step===0)}
+ let st=document.getElementById('stage'),W=st.offsetWidth,H=st.offsetHeight;
+ let scale=Math.min(W*.92/900,H*.42/300);
+ drones=pts.map(pt=>({x:Math.random()*W,y:H+20+Math.random()*80,tx:W/2+(pt[0]-450)*scale,ty:H*.30+(pt[1]-150)*scale,c:['#fbbf24','#38bdf8','#f472b6','#a3e635','#fff7ed'][Math.floor(Math.random()*5)]}));
+ banner('🛸 无人机编队：'+txt);
+ document.getElementById('result').innerHTML='<b style="color:#7dd3fc">'+drones.length+'架无人机</b>在北京上空组成「'+txt+'」';
+ boom(true);crackle();
+}
 function fan(){let v=document.getElementById('fanname').value.trim();return v||'这位朋友'}
 function banner(t){let b=document.getElementById('banner');b.textContent=t;b.classList.add('show');setTimeout(()=>b.classList.remove('show'),2600)}
 function giftFire(){boom(true);[250,550,900,1300,1750].forEach(t=>setTimeout(()=>boom(true),t));crackle();baa();newYearMusic();banner('🐑 三只小羊给'+fan()+'大哥拜年啦');fireworks(1200);setTimeout(()=>fireworks(64,3),600);setTimeout(()=>fireworks(64,1),1300);setTimeout(()=>fireworks(64,3),2000);
@@ -139,6 +160,7 @@ function fireworks(n,forceType){
  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.vx*=p.drag;p.vy*=p.drag;p.life--;
   if(p.trail&&p.life%3===0)parts.push({x:p.x,y:p.y,vx:0,vy:.4,life:34,c:p.c,g:.01,drag:1,r:1.3});
   ctx.globalAlpha=p.tw?(Math.random()>.4?1:.15):Math.max(p.life/110,0);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill()});
+ drones.forEach(dr=>{dr.x+=(dr.tx-dr.x)*.045;dr.y+=(dr.ty-dr.y)*.045;let tw=.75+Math.random()*.45;ctx.globalAlpha=tw;ctx.fillStyle=dr.c;ctx.shadowColor=dr.c;ctx.shadowBlur=14;ctx.beginPath();ctx.arc(dr.x,dr.y,2.8,0,6.283);ctx.fill();ctx.shadowBlur=0});
  ctx.globalAlpha=1;requestAnimationFrame(loop)})();
 // patch: explode on arrival
 setInterval(()=>{rockets.slice().forEach(r=>{if(r.y<=r.ty+14){burst(r.x,r.y,r.type,r.pal);rockets.splice(rockets.indexOf(r),1)}})},30);
