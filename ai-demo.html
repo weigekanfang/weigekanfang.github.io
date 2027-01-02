@@ -27,6 +27,9 @@ button:active,button.on{background:linear-gradient(180deg,#f59e0b,#b45309);color
 .ripple{position:fixed;border:3px solid #fbbf24;border-radius:50%;z-index:9998;pointer-events:none;animation:rip .7s ease-out forwards}
 @keyframes rip{from{width:10px;height:10px;opacity:1}to{width:180px;height:180px;opacity:0}}
 #banner{position:absolute;top:34%;left:50%;transform:translate(-50%,-50%) scale(.8);z-index:3001;font-size:clamp(28px,6vw,64px);font-weight:900;color:#fde68a;text-shadow:0 0 34px #f59e0b,0 4px 0 #92400e;opacity:0;pointer-events:none;max-width:94vw;text-align:center;line-height:1.25;transition:all .35s}#banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#mascot{position:absolute;bottom:90px;left:-120px;font-size:96px;z-index:3002;pointer-events:none;filter:drop-shadow(0 0 22px #fbbf24)}
+#mascot.run{animation:run 5s ease-in-out forwards}
+@keyframes run{0%{left:-120px;transform:translateY(0) scaleX(-1)}25%{transform:translateY(-36px) scaleX(-1)}50%{left:38%;transform:translateY(0) scaleX(-1)}65%{transform:translateY(-44px) scaleX(-1)}80%{left:55%;transform:translateY(0) scaleX(-1)}100%{left:110%;transform:translateY(-20px) scaleX(-1)}}
 #lightbar{height:18px;background:#1e293b;border-radius:999px;overflow:hidden}#lightfill{height:100%;width:0;background:linear-gradient(90deg,#0ea5e9,#f59e0b);transition:width .5s}
 </style></head><body>
 <div id="stage">
@@ -34,7 +37,7 @@ button:active,button.on{background:linear-gradient(180deg,#f59e0b,#b45309);color
 <div id="title"><div class="t1">北京威哥看房·新房购房</div><div class="t2">AI地图</div></div>
 <button id="aibtn">✦ AI帮你选房</button>
 <div id="result">点右边预算，AI自动筛选全北京新房</div>
-<canvas id="fw"></canvas><div id="banner"></div>
+<canvas id="fw"></canvas><div id="banner"></div><div id="mascot">🐑</div>
 </div>
 <div id="console">
 <h2>北京威哥·主播控制台</h2><div class="sub">仅主播可见 · 不进直播画面</div>
@@ -92,7 +95,7 @@ function fly(){map.flyTo([39.91,116.46],13,{duration:3});document.getElementById
 let lights=0;function fan(){let v=document.getElementById('fanname').value.trim();return v||'这位朋友'}
 function banner(t){let b=document.getElementById('banner');b.textContent=t;b.classList.add('show');setTimeout(()=>b.classList.remove('show'),2600)}
 function giftFire(){banner('👑 感谢'+fan()+'大哥送的礼物');fireworks(1200);setTimeout(()=>fireworks(64,3),600);setTimeout(()=>fireworks(64,1),1300);setTimeout(()=>fireworks(64,3),2000);
-let r=document.getElementById('result');r.innerHTML='<b style="color:#fde68a">👑 '+fan()+' 大哥的名字已刻上北京地图金榜，今晚全北京为你亮灯！</b>'}
+let ms=document.getElementById('mascot');ms.classList.remove('run');void ms.offsetWidth;ms.classList.add('run');let r=document.getElementById('result');r.innerHTML='<b style="color:#fde68a">👑 '+fan()+' 大哥的名字已刻上北京地图金榜，今晚全北京为你亮灯！</b>'}
 function smallFire(){banner('⭐ 感谢'+fan()+'送来的小星星');fireworks(32)}
 function badge(){banner('🏮 感谢'+fan()+'送来的灯牌');lights=Math.min(100,lights+1);document.getElementById('lightnum').textContent=lights+'/100';document.getElementById('lightfill').style.width=lights+'%';fireworks(64);document.getElementById('result').textContent='感谢点灯牌！全北京点灯 '+lights+'/100';if(lights>=100)bigFire()}
 function bigFire(){banner('🎇 感谢'+fan()+'点击小风车');fireworks(900);setTimeout(()=>fireworks(48,3),700);setTimeout(()=>fireworks(48,3),1500);document.getElementById('result').innerHTML='<b style="color:#fbbf24">大礼花！感谢点小风车，威哥免费帮你算日照</b>'}
