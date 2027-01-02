@@ -43,7 +43,7 @@ button:active,button.on{background:linear-gradient(180deg,#f59e0b,#b45309);color
 <button onclick="metro()">🚇 一键地铁盘</button><button onclick="sun()">☀️ 日照模拟</button><button onclick="noise()">🔊 噪声模拟</button>
 <button onclick="land()">🏗️ 新地块</button><button onclick="tour()">▶️ 自动巡游</button><button onclick="fly()">✈️ 航拍穿越</button></div>
 <div class="sec">互动特效</div><input id="fanname" placeholder="输入粉丝名字（感谢谁）" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #f59e0b;background:#111827;color:#fde68a;font-size:18px;font-weight:700;margin-bottom:8px"><div class="grid3">
-<button onclick="smallFire()">🎆 小礼花·小星星</button><button onclick="badge()">🏮 灯牌礼花</button><button onclick="bigFire()">🎇 大礼花·小风车</button></div>
+<button onclick="smallFire()">🎆 小礼花·小星星</button><button onclick="badge()">🏮 灯牌礼花</button><button onclick="bigFire()">🎇 大礼花·小风车</button><button onclick="giftFire()" style="background:linear-gradient(180deg,#7c3aed,#4c1d95);border-color:#c4b5fd">👑 送礼大哥·至尊感谢</button></div>
 <div class="sec">全北京点灯 <span id="lightnum">0/100</span></div><div id="lightbar"><div id="lightfill"></div></div>
 <button class="big" onclick="blindbox()">🎁 AI选房盲盒</button>
 <button class="big" onclick="race()">🏁 16区赛跑</button>
@@ -91,6 +91,8 @@ let touring=false;function tour(){touring=!touring;document.getElementById('resu
 function fly(){map.flyTo([39.91,116.46],13,{duration:3});document.getElementById('result').textContent='航拍穿越：飞向目标楼盘周边1公里市景'}
 let lights=0;function fan(){let v=document.getElementById('fanname').value.trim();return v||'这位朋友'}
 function banner(t){let b=document.getElementById('banner');b.textContent=t;b.classList.add('show');setTimeout(()=>b.classList.remove('show'),2600)}
+function giftFire(){banner('👑 感谢'+fan()+'大哥送的礼物');fireworks(1200);setTimeout(()=>fireworks(64,3),600);setTimeout(()=>fireworks(64,1),1300);setTimeout(()=>fireworks(64,3),2000);
+let r=document.getElementById('result');r.innerHTML='<b style="color:#fde68a">👑 '+fan()+' 大哥的名字已刻上北京地图金榜，今晚全北京为你亮灯！</b>'}
 function smallFire(){banner('⭐ 感谢'+fan()+'送来的小星星');fireworks(32)}
 function badge(){banner('🏮 感谢'+fan()+'送来的灯牌');lights=Math.min(100,lights+1);document.getElementById('lightnum').textContent=lights+'/100';document.getElementById('lightfill').style.width=lights+'%';fireworks(64);document.getElementById('result').textContent='感谢点灯牌！全北京点灯 '+lights+'/100';if(lights>=100)bigFire()}
 function bigFire(){banner('🎇 感谢'+fan()+'点击小风车');fireworks(900);setTimeout(()=>fireworks(48,3),700);setTimeout(()=>fireworks(48,3),1500);document.getElementById('result').innerHTML='<b style="color:#fbbf24">大礼花！感谢点小风车，威哥免费帮你算日照</b>'}
