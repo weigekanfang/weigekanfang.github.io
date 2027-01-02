@@ -91,9 +91,9 @@ let touring=false;function tour(){touring=!touring;document.getElementById('resu
 function fly(){map.flyTo([39.91,116.46],13,{duration:3});document.getElementById('result').textContent='航拍穿越：飞向目标楼盘周边1公里市景'}
 let lights=0;function fan(){let v=document.getElementById('fanname').value.trim();return v||'这位朋友'}
 function banner(t){let b=document.getElementById('banner');b.textContent=t;b.classList.add('show');setTimeout(()=>b.classList.remove('show'),2600)}
-function smallFire(){banner('⭐ 感谢'+fan()+'送来的小星星');fireworks(160)}
-function badge(){banner('🏮 感谢'+fan()+'送来的灯牌');lights=Math.min(100,lights+1);document.getElementById('lightnum').textContent=lights+'/100';document.getElementById('lightfill').style.width=lights+'%';fireworks(70);document.getElementById('result').textContent='感谢点灯牌！全北京点灯 '+lights+'/100';if(lights>=100)bigFire()}
-function bigFire(){banner('🎇 感谢'+fan()+'点击小风车');fireworks(900);document.getElementById('result').innerHTML='<b style="color:#fbbf24">大礼花！感谢点小风车，威哥免费帮你算日照</b>'}
+function smallFire(){banner('⭐ 感谢'+fan()+'送来的小星星');fireworks(32)}
+function badge(){banner('🏮 感谢'+fan()+'送来的灯牌');lights=Math.min(100,lights+1);document.getElementById('lightnum').textContent=lights+'/100';document.getElementById('lightfill').style.width=lights+'%';fireworks(64);document.getElementById('result').textContent='感谢点灯牌！全北京点灯 '+lights+'/100';if(lights>=100)bigFire()}
+function bigFire(){banner('🎇 感谢'+fan()+'点击小风车');fireworks(900);setTimeout(()=>fireworks(48,3),700);setTimeout(()=>fireworks(48,3),1500);document.getElementById('result').innerHTML='<b style="color:#fbbf24">大礼花！感谢点小风车，威哥免费帮你算日照</b>'}
 function blindbox(){fireworks(120);pick(500,bg.children[3]);document.getElementById('result').innerHTML='🎁 AI盲盒打开：500万专属推荐已亮起'}
 function race(){fireworks(80);document.getElementById('result').textContent='16区赛跑开始！为你的区点赞加油'}
 const cv=document.getElementById('fw'),ctx=cv.getContext('2d');let parts=[],rockets=[];
@@ -106,9 +106,9 @@ function burst(x,y,type,pal){
  else if(type===3){for(let i=0;i<100;i++){let t=i/100*6.283;let hx=16*Math.pow(Math.sin(t),3),hy=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);parts.push({x,y,vx:hx*.32,vy:-hy*.32,life:120,c:pal[i%3],g:.015,drag:.99,r:2.6})}} // heart
  else{for(let i=0;i<360;i++){let a=Math.random()*6.283,s=Math.random()*8;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:70+Math.random()*60,c:pal[i%3],g:.03,drag:.98,r:2.2,tw:1})}} // strobe
 }
-function fireworks(n){
+function fireworks(n,forceType){
  let count=Math.max(4,Math.round(n/16));
- for(let i=0;i<count;i++){setTimeout(()=>{rockets.push({x:innerWidth*(.08+Math.random()*.84),y:innerHeight,vy:-(11+Math.random()*5),ty:innerHeight*(.12+Math.random()*.45),type:Math.floor(Math.random()*5),pal:PALETTES[Math.floor(Math.random()*PALETTES.length)]})},i*110)}
+ for(let i=0;i<count;i++){setTimeout(()=>{rockets.push({x:innerWidth*(.08+Math.random()*.84),y:innerHeight,vy:-(11+Math.random()*5),ty:innerHeight*(.12+Math.random()*.45),type:(forceType!==undefined?forceType:Math.floor(Math.random()*5)),pal:PALETTES[Math.floor(Math.random()*PALETTES.length)]})},i*110)}
 }
 (function loop(){ctx.globalCompositeOperation='destination-out';ctx.fillStyle='rgba(0,0,0,0.18)';ctx.fillRect(0,0,cv.width,cv.height);ctx.globalCompositeOperation='source-over';
  rockets=rockets.filter(r=>r.y>r.ty);rockets.forEach(r=>{r.y+=r.vy;ctx.fillStyle='#fff7ed';ctx.beginPath();ctx.arc(r.x,r.y,3,0,6.283);ctx.fill();parts.push({x:r.x,y:r.y+6,vx:(Math.random()-.5)*.6,vy:2,life:26,c:'#fbbf24',g:0,drag:1,r:1.6})});
