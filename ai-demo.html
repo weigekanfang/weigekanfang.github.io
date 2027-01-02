@@ -30,13 +30,15 @@ button:active,button.on{background:linear-gradient(180deg,#f59e0b,#b45309);color
 #mascot{position:absolute;bottom:90px;left:-120px;font-size:96px;z-index:3002;pointer-events:none;filter:drop-shadow(0 0 22px #fbbf24)}
 #mascot.run{animation:run 5s ease-in-out forwards}
 @keyframes run{0%{left:-120px;transform:translateY(0) scaleX(-1)}25%{transform:translateY(-36px) scaleX(-1)}50%{left:38%;transform:translateY(0) scaleX(-1)}65%{transform:translateY(-44px) scaleX(-1)}80%{left:55%;transform:translateY(0) scaleX(-1)}100%{left:110%;transform:translateY(-20px) scaleX(-1)}}
+#detail{position:absolute;left:10px;right:10px;bottom:64px;z-index:1001;background:#020617e6;border:1.5px solid #f59e0b;border-radius:16px;padding:12px 14px;font-size:15px;display:none;max-height:46%;overflow-y:auto}
+#detail b{color:#fbbf24}
 #lightbar{height:18px;background:#1e293b;border-radius:999px;overflow:hidden}#lightfill{height:100%;width:0;background:linear-gradient(90deg,#0ea5e9,#f59e0b);transition:width .5s}
 </style></head><body>
 <div id="stage">
 <div id="map"></div>
 <div id="title"><div class="t1">北京威哥看房·新房购房</div><div class="t2">AI地图</div></div>
 <button id="aibtn">✦ AI帮你选房</button>
-<div id="result">点右边预算，AI自动筛选全北京新房</div>
+<div id="detail"></div><div id="result">点右边预算，AI自动筛选全北京新房</div>
 <canvas id="fw"></canvas><div id="banner"></div><div id="mascot">🐑🐑🐑</div>
 </div>
 <div id="console">
@@ -51,7 +53,7 @@ button:active,button.on{background:linear-gradient(180deg,#f59e0b,#b45309);color
 <button class="big" onclick="blindbox()">🎁 AI选房盲盒</button>
 <button class="big" onclick="race()">🏁 16区赛跑</button>
 <div class="sec">资料与视图</div><div class="grid3">
-<button>🔍 搜索楼盘</button><button>📄 项目资料</button><button>📈 二手行情</button>
+<input id="search" placeholder="搜楼盘名回车" style="padding:10px;border-radius:12px;border:1.5px solid #0284c7;background:#111827;color:#e0f2fe;font-size:15px;width:100%"><button>📄 项目资料</button><button>📈 二手行情</button>
 <button>🗄️ 网签数据库</button><button>🗺️ 全市16区</button><button>🛰️ 卫星图</button></div>
 <button class="big" style="background:#7f1d1d;border-color:#ef4444">⏻ 退出直播</button>
 <p style="color:#94a3b8;margin-top:14px;font-size:13px">样板版：340盘真实坐标与均价，面积=预算÷均价估算，正式版按在售户型总价筛选。</p>
@@ -74,7 +76,7 @@ function show(list,label){
  layer.clearLayers();
  list.slice(0,80).forEach(p=>{
   let icon=L.divIcon({className:'',html:`<div class="pin">${p.n} ${p.area}㎡</div>`,iconSize:null});
-  L.marker([p.lat,p.lng],{icon}).addTo(layer);
+  L.marker([p.lat,p.lng],{icon}).addTo(layer).on('click',()=>detail(p));
   L.circleMarker([p.lat,p.lng],{radius:5,color:'#fbbf24',fillColor:'#f59e0b',fillOpacity:1}).addTo(layer);
  });
  document.getElementById('result').innerHTML=label;
@@ -85,6 +87,14 @@ function pick(b,btn){
  show(list,`AI筛选完成：<b style="color:#fbbf24">${b}万</b> 全北京 <b style="color:#fbbf24">${list.length}个项目</b>亮起，标的是这个预算能买多大`);
  fireworks(60);map.flyTo([39.95,116.42],10,{duration:1.2});
 }
+function distKm(a,b){let R=6371,dLa=(b.lat-a.lat)*Math.PI/180,dLo=(b.lng-a.lng)*Math.PI/180;let x=Math.sin(dLa/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function detail(p){
+ let near=P.filter(q=>q.n!==p.n).map(q=>({...q,km:distKm(p,q)})).filter(q=>q.km<=3).sort((a,b)=>a.km-b.km).slice(0,8);
+ let d=document.getElementById('detail');d.style.display='block';
+ d.innerHTML='<b style="font-size:20px">'+p.n+'</b> · '+p.d+'区 '+p.b+'<br>均价 <b>'+p.p.toLocaleString()+'元/㎡</b> · 500万约'+Math.round(5000000/p.p)+'㎡ · 1000万约'+Math.round(10000000/p.p)+'㎡<br><b>周边3公里在售新房：</b><br>'+near.map(q=>'· '+q.n+'（'+q.km.toFixed(1)+'公里，'+q.p.toLocaleString()+'元/㎡）').join('<br>')+'<br><span style="color:#94a3b8">日照/噪声/网签详情正式版接入，缺数据标待核实</span> <a href="#" onclick="document.getElementById(\'detail\').style.display=\'none\';return false" style="color:#38bdf8">关闭</a>';
+ map.flyTo([p.lat,p.lng],13,{duration:1.2});
+}
+document.getElementById('search').addEventListener('keydown',e=>{if(e.key!=='Enter')return;let v=e.target.value.trim();let p=P.find(q=>q.n.includes(v));if(p){detail(p);show([{...p,area:Math.round(5000000/p.p)}],'已定位：<b style="color:#fbbf24">'+p.n+'</b>')}else{document.getElementById('result').textContent='没找到这个楼盘，换个名字试试'}});
 document.getElementById('aibtn').onclick=()=>pick(1000,bg.children[5]);
 function metro(){let list=P.filter(p=>p.p>0).slice(0,40).map(p=>({...p,area:Math.round(5000000/p.p)}));show(list,'一键地铁盘：地铁800米内项目亮起（样板）');fireworks(40)}
 function sun(){document.getElementById('result').textContent='日照模拟：金色日照好 · 黄色一般 · 灰色待模拟（样板）';fireworks(50)}
