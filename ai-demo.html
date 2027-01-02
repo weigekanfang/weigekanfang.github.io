@@ -37,7 +37,7 @@ button:active,button.on{background:linear-gradient(180deg,#f59e0b,#b45309);color
 <div id="title"><div class="t1">北京威哥看房·新房购房</div><div class="t2">AI地图</div></div>
 <button id="aibtn">✦ AI帮你选房</button>
 <div id="result">点右边预算，AI自动筛选全北京新房</div>
-<canvas id="fw"></canvas><div id="banner"></div><div id="mascot">🐑</div>
+<canvas id="fw"></canvas><div id="banner"></div><div id="mascot">🐑🐑🐑</div>
 </div>
 <div id="console">
 <h2>北京威哥·主播控制台</h2><div class="sub">仅主播可见 · 不进直播画面</div>
@@ -94,7 +94,7 @@ let touring=false;function tour(){touring=!touring;document.getElementById('resu
 function fly(){map.flyTo([39.91,116.46],13,{duration:3});document.getElementById('result').textContent='航拍穿越：飞向目标楼盘周边1公里市景'}
 let lights=0;function fan(){let v=document.getElementById('fanname').value.trim();return v||'这位朋友'}
 function banner(t){let b=document.getElementById('banner');b.textContent=t;b.classList.add('show');setTimeout(()=>b.classList.remove('show'),2600)}
-function giftFire(){banner('👑 感谢'+fan()+'大哥送的礼物');fireworks(1200);setTimeout(()=>fireworks(64,3),600);setTimeout(()=>fireworks(64,1),1300);setTimeout(()=>fireworks(64,3),2000);
+function giftFire(){banner('🐑 三只小羊给'+fan()+'大哥拜年啦');fireworks(1200);setTimeout(()=>fireworks(64,3),600);setTimeout(()=>fireworks(64,1),1300);setTimeout(()=>fireworks(64,3),2000);
 let ms=document.getElementById('mascot');ms.classList.remove('run');void ms.offsetWidth;ms.classList.add('run');let r=document.getElementById('result');r.innerHTML='<b style="color:#fde68a">👑 '+fan()+' 大哥的名字已刻上北京地图金榜，今晚全北京为你亮灯！</b>'}
 function smallFire(){banner('⭐ 感谢'+fan()+'送来的小星星');fireworks(32)}
 function badge(){banner('🏮 感谢'+fan()+'送来的灯牌');lights=Math.min(100,lights+1);document.getElementById('lightnum').textContent=lights+'/100';document.getElementById('lightfill').style.width=lights+'%';fireworks(64);document.getElementById('result').textContent='感谢点灯牌！全北京点灯 '+lights+'/100';if(lights>=100)bigFire()}
