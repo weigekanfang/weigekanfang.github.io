@@ -14,7 +14,7 @@ body{background:#020617;color:#e2e8f0;display:flex;height:100vh;overflow:hidden;
 #aibtn{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);z-index:1000;background:linear-gradient(90deg,#b45309,#f59e0b,#b45309);color:#fff7ed;border:2px solid #fde68a;border-radius:999px;padding:14px 34px;font-size:26px;font-weight:900;box-shadow:0 0 34px #f59e0baa;cursor:none}
 #result{position:absolute;left:10px;right:10px;bottom:8px;z-index:1000;background:#020617cc;border:1px solid #0ea5e9;border-radius:14px;padding:8px 12px;font-size:15px;text-align:center}
 #fw{position:fixed;inset:0;width:100vw;height:100vh;z-index:3000;pointer-events:none}
-.pin{background:#f59e0b;color:#111827;border:1px solid #fde68a;border-radius:8px;padding:2px 6px;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 0 14px #f59e0b}
+.pin{background:#f59e0b;color:#111827;border:1px solid #fde68a;border-radius:8px;padding:2px 6px;font-size:12px;font-weight:800;max-width:94vw;text-align:center;line-height:1.25;box-shadow:0 0 14px #f59e0b}
 #console{flex:1;padding:16px;overflow-y:auto;background:linear-gradient(180deg,#082f49,#020617)}
 #console h2{font-size:24px;margin-bottom:4px}#console .sub{color:#7dd3fc;margin-bottom:14px}
 .sec{color:#fbbf24;font-weight:900;margin:16px 0 8px;font-size:18px}
@@ -26,7 +26,7 @@ button:active,button.on{background:linear-gradient(180deg,#f59e0b,#b45309);color
 #orb{position:fixed;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle,#fff,#38bdf8 45%,transparent 72%);box-shadow:0 0 30px 12px #38bdf888;z-index:9999;pointer-events:none;transform:translate(-50%,-50%)}
 .ripple{position:fixed;border:3px solid #fbbf24;border-radius:50%;z-index:9998;pointer-events:none;animation:rip .7s ease-out forwards}
 @keyframes rip{from{width:10px;height:10px;opacity:1}to{width:180px;height:180px;opacity:0}}
-#banner{position:fixed;top:34%;left:50%;transform:translate(-50%,-50%) scale(.8);z-index:3001;font-size:64px;font-weight:900;color:#fde68a;text-shadow:0 0 34px #f59e0b,0 4px 0 #92400e;opacity:0;pointer-events:none;white-space:nowrap;transition:all .35s}#banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#banner{position:fixed;top:34%;left:50%;transform:translate(-50%,-50%) scale(.8);z-index:3001;font-size:clamp(28px,6vw,64px);font-weight:900;color:#fde68a;text-shadow:0 0 34px #f59e0b,0 4px 0 #92400e;opacity:0;pointer-events:none;max-width:94vw;text-align:center;line-height:1.25;transition:all .35s}#banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #lightbar{height:18px;background:#1e293b;border-radius:999px;overflow:hidden}#lightfill{height:100%;width:0;background:linear-gradient(90deg,#0ea5e9,#f59e0b);transition:width .5s}
 </style></head><body>
 <div id="stage">
@@ -61,7 +61,7 @@ let layer=L.layerGroup().addTo(map);
 const DIST=[["东城", 39.93, 116.42], ["西城", 39.91, 116.37], ["朝阳", 39.92, 116.49], ["海淀", 39.96, 116.3], ["丰台", 39.86, 116.29], ["石景山", 39.91, 116.22], ["门头沟", 39.94, 116.1], ["房山", 39.75, 116.14], ["通州", 39.91, 116.66], ["顺义", 40.13, 116.65], ["昌平", 40.22, 116.23], ["大兴", 39.73, 116.34], ["怀柔", 40.32, 116.63], ["平谷", 40.14, 117.12], ["密云", 40.38, 116.84], ["延庆", 40.46, 115.97]];
 let dlayer=L.layerGroup().addTo(map);
 function drawDistricts(){dlayer.clearLayers();let z=map.getZoom();if(z>=11)return;
-DIST.forEach(d=>{let cnt=P.filter(p=>p.d===d[0]).length;let icon=L.divIcon({className:'',html:`<div style="background:#082f49dd;border:1.5px solid #38bdf8;color:#e0f2fe;border-radius:10px;padding:3px 8px;font-weight:900;font-size:14px;white-space:nowrap;box-shadow:0 0 14px #0ea5e9">${d[0]} · ${cnt}盘</div>`,iconSize:null});L.marker([d[1],d[2]],{icon}).addTo(dlayer)})}
+DIST.forEach(d=>{let cnt=P.filter(p=>p.d===d[0]).length;let icon=L.divIcon({className:'',html:`<div style="background:#082f49dd;border:1.5px solid #38bdf8;color:#e0f2fe;border-radius:10px;padding:3px 8px;font-weight:900;font-size:14px;max-width:94vw;text-align:center;line-height:1.25;box-shadow:0 0 14px #0ea5e9">${d[0]} · ${cnt}盘</div>`,iconSize:null});L.marker([d[1],d[2]],{icon}).addTo(dlayer)})}
 map.on('zoomend moveend',drawDistricts);drawDistricts();
 
 const budgets=[100,200,300,500,800,1000,1500,2000,3000];
